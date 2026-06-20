@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+briefing.db
+.DS_Store
+venv/
+*.log

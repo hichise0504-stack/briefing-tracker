@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '編集' if company else '新規登録' }} — 説明会ノート{% endblock %}
+
+{% block header_action %}{% endblock %}
+
+{% block content %}
+
+<a href="{{ url_for('index') }}" class="back-link">← 一覧に戻る</a>
+
+<div class="form-card">
+  <form method="POST">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="name">企業名</label>
+        <input type="text" id="name" name="name" required
+          value="{{ (form_data.name if form_data else company.name) or '' }}"
+          placeholder="例: 株式会社〇〇">
+      </div>
+      <div class="form-group">
+        <label for="industry">業界</label>
+        <input type="text" id="industry" name="industry" required
+          value="{{ (form_data.industry if form_data else company.industry) or '' }}"
+          placeholder="例: IT・通信">
+      </div>
+      <div class="form-group">
+        <label for="event_date">開催日</label>
+        <input type="date" id="event_date" name="event_date" required
+          value="{{ (form_data.event_date if form_data else company.event_date) or '' }}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>インターン情報 <span class="hint">複数追加できます（任意）</span></label>
+      <div class="intern-list" id="intern-list">
+        {% set internships = (form_data.getlist('internship[]') if form_data else company.internships|map(attribute='description')|list) %}
+        {% if internships %}
+          {% for desc in internships %}
+          <div class="intern-row">
+            <input type="text" name="internship[]" value="{{ desc }}" placeholder="例: サマーインターン 8月 / ワンデイ随時">
+            <button type="button" class="intern-remove" onclick="removeInternRow(this)">×</button>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="intern-row">
+            <input type="text" name="internship[]" placeholder="例: サマーインターン 8月 / ワンデイ随時">
+            <button type="button" class="intern-remove" onclick="removeInternRow(this)">×</button>
+          </div>
+        {% endif %}
+      </div>
+      <button type="button" class="intern-add" id="add-intern-btn">＋ インターン情報を追加</button>
+    </div>
+
+    <div class="form-group">
+      <label for="url">QRコード / URL <span class="hint">採用ページやエントリーURLなど</span></label>
+      <input type="url" id="url" name="url"
+        value="{{ (form_data.url if form_data else company.url) or '' }}"
+        placeholder="https://...">
+    </div>
+
+    <div class="form-group">
+      <label for="memo">メモ</label>
+      <textarea id="memo" name="memo" placeholder="社風、聞いた話、気になった点など">{{ (form_data.memo if form_data else company.memo) or '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">{{ '更新する' if company else '記録する' }}</button>
+      <a href="{{ url_for('index') }}" class="btn-secondary">キャンセル</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  function removeInternRow(button) {
+    const list = document.getElementById('intern-list');
+    if (list.children.length > 1) {
+      button.closest('.intern-row').remove();
+    } else {
+      button.closest('.intern-row').querySelector('input').value = '';
+    }
+  }
+
+  document.getElementById('add-intern-btn').addEventListener('click', function () {
+    const list = document.getElementById('intern-list');
+    const row = document.createElement('div');
+    row.className = 'intern-row';
+    row.innerHTML = `
+      <input type="text" name="internship[]" placeholder="例: サマーインターン 8月 / ワンデイ随時">
+      <button type="button" class="intern-remove" onclick="removeInternRow(this)">×</button>
+    `;
+    list.appendChild(row);
+    row.querySelector('input').focus();
+  });
+</script>
+
+{% endblock %}

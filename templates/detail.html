@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ company.name }} — 説明会ノート{% endblock %}
+
+{% block header_action %}{% endblock %}
+
+{% block content %}
+
+<a href="{{ url_for('index') }}" class="back-link">← 一覧に戻る</a>
+
+<div class="detail-card">
+  <div class="detail-header">
+    <div>
+      <h2 class="detail-name">{{ company.name }}</h2>
+      <div class="detail-meta">
+        <span class="card-industry">{{ company.industry }}</span>
+        <span class="card-date">{{ company.event_date }}</span>
+      </div>
+    </div>
+  </div>
+
+  {% if company.internships %}
+  <div class="detail-section">
+    <h3>インターン情報</h3>
+    <div class="card-internships">
+      {% for internship in company.internships %}
+      <div class="intern-tag">{{ internship.description }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if company.url %}
+  <div class="detail-section">
+    <h3>リンク</h3>
+    <a href="{{ company.url }}" target="_blank" rel="noopener noreferrer" class="card-link">🔗 {{ company.url }}</a>
+  </div>
+  {% endif %}
+
+  {% if company.memo %}
+  <div class="detail-section">
+    <h3>メモ</h3>
+    <div class="card-memo">{{ company.memo }}</div>
+  </div>
+  {% endif %}
+
+  <div class="card-actions">
+    <a href="{{ url_for('edit_company', company_id=company.id) }}">編集</a>
+    <form method="POST" action="{{ url_for('delete_company', company_id=company.id) }}" onsubmit="return confirm('「{{ company.name }}」を削除しますか？');" style="display:inline;">
+      <button type="submit" class="delete-btn">削除</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
